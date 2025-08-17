@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Video Generator Pro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 0.6rem;
+      margin-top: 0.3rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .loading {
+      display: none;
+      margin-top: 1rem;
+      text-align: center;
+      color: #555;
+    }
+    video {
+      width: 100%;
+      margin-top: 1.5rem;
+      border-radius: 12px;
+    }
+    .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .actions button {
+      flex: 1;
+      background: #007BFF;
+    }
+    .actions button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Video Generator Pro</h1>
+    <label for="prompt">Prompt (English or Urdu):</label>
+    <input type="text" id="prompt" placeholder="Write your idea here...">
+
+    <label for="duration">Duration (seconds):</label>
+    <select id="duration">
+      <option value="5">5</option>
+      <option value="10">10</option>
+      <option value="15">15</option>
+    </select>
+
+    <label for="aspect">Aspect Ratio:</label>
+    <select id="aspect">
+      <option value="16:9">16:9</option>
+      <option value="9:16">9:16</option>
+      <option value="1:1">1:1</option>
+    </select>
+
+    <label for="voice">Voiceover Language:</label>
+    <select id="voice">
+      <option value="ur-PK">Urdu (Pakistan)</option>
+      <option value="en-US">English (US)</option>
+    </select>
+
+    <label for="ref">Reference Image (optional):</label>
+    <input type="file" id="ref" accept="image/*">
+
+    <button onclick="generateVideo()">Generate Video</button>
+    <div class="loading" id="loading">Generating your video, please wait...</div>
+
+    <video id="video" controls></video>
+
+    <div class="actions">
+      <button onclick="downloadVideo()">Download</button>
+      <button onclick="openVideo()">Open in New Tab</button>
+    </div>
+  </div>
+
+  <script>
+    let videoBlob;
+
+    function generateVideo() {
+      const prompt = document.getElementById('prompt').value;
+      if (!prompt) {
+        alert('Please enter a prompt');
+        return;
+      }
+      document.getElementById('loading').style.display = 'block';
+
+      // Demo: Create a simple blank video (replace with API fetch)
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, 640, 360);
+      ctx.fillStyle = '#fff';
+      ctx.font = '20px Arial';
+      ctx.fillText('Demo Video: ' + prompt, 50, 180);
+
+      const stream = canvas.captureStream();
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      let chunks = [];
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.onstop = e => {
+        videoBlob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(videoBlob);
+        document.getElementById('video').src = url;
+        document.getElementById('loading').style.display = 'none';
+        playVoiceover(prompt);
+      };
+      recorder.start();
+      setTimeout(() => recorder.stop(), 3000);
+    }
+
+    function playVoiceover(text) {
+      const voice = document.getElementById('voice').value;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = voice;
+      speechSynthesis.speak(utterance);
+    }
+
+    function downloadVideo() {
+      if (!videoBlob) {
+        alert('No video generated yet');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(videoBlob);
+      a.download = 'ai-video.webm';
+      a.click();
+    }
+
+    function openVideo() {
+      if (!videoBlob) {
+        alert('No video generated yet');
+        return;
+      }
+      const url = URL.createObjectURL(videoBlob);
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
